@@ -16,7 +16,6 @@ Then commit the tool source **and** `scripts/helpers/helpers.js`. See `.dev/test
 `helpers.js` is generated, but it stays in git, because some consumers use the repository contents as they are, with no build step that could generate it:
 
 - **GitHub Pages / plugin store.** The repository is published as a static site (`.github/workflows/pack-plugins.yml` runs on `page_build`). The store (`store/scripts/code.js`) loads plugins from `<site>/sdkjs-plugins/content/<name>/`, and the editor runs the plugin's files from there.
-- **Document Server plugins manager.** `documentserver-pluginsmanager` (Euro-Office/core, `DesktopEditor/pluginsmanager/main.cpp`) installs marketplace plugins from `<site>/sdkjs-plugins/content/<name>/deploy/<name>.plugin`, a committed archive. Only as a fallback does it use the release asset that `packer/pack.py` builds. The Document Server image itself does not fetch this repository at build time.
 - **Development setups.** `.dev/docker` and the e2e test mount the plugin folder into a Document Server unchanged.
 
 `packer/pack.py` (release assets) and the test loader could generate the file, but the consumers above could not. So the generated file is kept and checked instead:
