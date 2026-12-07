@@ -30,7 +30,7 @@ docker run -d --name "$NAME" -p 80:80 \
 	-e ALLOW_PRIVATE_IP_ADDRESS=true \
 	-e EXAMPLE_ENABLED=true \
 	--add-host=host.docker.internal:host-gateway \
-	-v "$PLUGIN_DIR:$WWW/documentserver/sdkjs-plugins/$GUID:ro" \
+	-v "$PLUGIN_DIR:$WWW/documentserver/sdkjs-plugins/content/$GUID:ro" \
 	"$IMAGE" >/dev/null
 
 echo "waiting for the document service..."
@@ -39,7 +39,7 @@ until curl -fsS -m 3 http://localhost/healthcheck 2>/dev/null | grep -q true; do
 # Register the mounted plugin with the example app and make sure it runs.
 docker exec "$NAME" sh -c "
 	f=$ETC/documentserver-example/default.json
-	sed -i 's#\"pluginsData\": \[\]#\"pluginsData\": [\"http://localhost/sdkjs-plugins/$GUID/config.json\"]#' \$f
+	sed -i 's#\"pluginsData\": \[\]#\"pluginsData\": [\"http://localhost/sdkjs-plugins/content/$GUID/config.json\"]#' \$f
 	supervisorctl restart ds:example >/dev/null 2>&1 || supervisorctl start ds:example >/dev/null 2>&1 || true
 "
 until [ "$(curl -s -o /dev/null -w '%{http_code}' -m 3 http://localhost/example/)" = 200 ]; do sleep 2; done

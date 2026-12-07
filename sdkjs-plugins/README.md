@@ -2,7 +2,7 @@
 
 The editors provide a style sheet for different interface elements. To adjust your plugin interface to the editor style, connect the [plugin.css](v1/plugins.css) to your plugin's [index.html](https://euro-office.github.io/documentation/development/plugins/) file with the following link:
 
-`<link rel="stylesheet" href="https://onlyoffice.github.io/sdkjs-plugins/v1/plugins.css">`
+`<link rel="stylesheet" href="https://euro-office.github.io/plugins/sdkjs-plugins/v1/plugins.css">`
 
 Plugin styles (controls) include:
 

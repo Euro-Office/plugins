@@ -39,14 +39,6 @@ test("the agent edits a document through tool calls after approval", async ({ pa
 			}
 		}, [storage, origin]);
 
-		// Plugin pages load the plugin SDK from onlyoffice.github.io; serve the
-		// copy bundled with the Document Server instead (hermetic, no internet).
-		await context.route(/^https:\/\/onlyoffice\.github\.io\/sdkjs-plugins\/v1\/(.*)$/, async (route) => {
-			const file = route.request().url().replace(/^https:\/\/onlyoffice\.github\.io\/sdkjs-plugins\/v1\//, "");
-			const res = await fetch(origin + "/sdkjs-plugins/v1/" + file);
-			await route.fulfill({ status: res.status, body: Buffer.from(await res.arrayBuffer()), contentType: res.headers.get("content-type") || undefined });
-		});
-
 		await page.goto("/example/editor?fileExt=docx");
 		const editor = page.frameLocator('iframe[name="frameEditor"]');
 		await editor.locator("li.ribtab", { hasText: /^\s*AI\s*$/ }).first().click({ timeout: 90000 });

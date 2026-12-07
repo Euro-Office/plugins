@@ -19,7 +19,7 @@ services:
       EXAMPLE_ENABLED: "true"
       ALLOW_PRIVATE_IP_ADDRESS: "true"
     volumes:
-      - "../..:/var/www/euro-office/documentserver/sdkjs-plugins/{9DC93CDB-B576-4F0C-B55E-FCC9C48DD007}:ro"
+      - "../..:/var/www/euro-office/documentserver/sdkjs-plugins/content/{9DC93CDB-B576-4F0C-B55E-FCC9C48DD007}:ro"
     configs:
       # Register the mounted plugin with the example app (loaded after its local.json).
       - source: example-plugins
@@ -44,7 +44,7 @@ services:
 configs:
   example-plugins:
     content: |
-      { "plugins": { "pluginsData": ["http://localhost/sdkjs-plugins/{9DC93CDB-B576-4F0C-B55E-FCC9C48DD007}/config.json"] } }
+      { "plugins": { "pluginsData": ["http://localhost/sdkjs-plugins/content/{9DC93CDB-B576-4F0C-B55E-FCC9C48DD007}/config.json"] } }
 
 volumes:
   ollama:

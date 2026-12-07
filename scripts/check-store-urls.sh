@@ -2,13 +2,18 @@
 # SPDX-FileCopyrightText: Euro-Office contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Fails if the plugin store loads anything from ONLYOFFICE services,
-# or if a link to this repo still points at the old master branch.
+# Fails if the plugin store loads anything from ONLYOFFICE services, a plugin page
+# loads the v1 helpers from onlyoffice.github.io, or a link to this repo still
+# points at the old master branch.
 # Docs (*.md) and third-party code (vendor/, licenses/) are not checked.
 cd "$(dirname "$0")/.." || exit 1
 if grep -rnE 'onlyoffice\.github\.io|plugins-services\.onlyoffice\.com|github\.com/ONLYOFFICE' store \
 	--exclude-dir=vendor --exclude-dir=licenses --exclude='*.md'; then
 	echo 'store/ references ONLYOFFICE services, see above' >&2
+	exit 1
+fi
+if grep -rn --include='*.html' '//onlyoffice\.github\.io/sdkjs-plugins/' sdkjs-plugins/content; then
+	echo 'plugin pages load helpers from onlyoffice.github.io, use relative paths to sdkjs-plugins/v1/' >&2
 	exit 1
 fi
 if grep -rn 'Euro-Office/plugins/tree/master' store sdkjs-plugins; then

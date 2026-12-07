@@ -4,6 +4,7 @@ Plugin Packer - Utility for packaging plugins with configurable exclusions
 """
 
 import os
+import re
 import shutil
 import sys
 import json
@@ -19,8 +20,9 @@ class PluginPacker:
     DEFAULT_EXCLUDES = ['deploy/*', 'node_modules/*', '.dev/*']
     MAX_RETRIES = 3
     RETRY_DELAY = 1
-    # installed plugins live in sdkjs-plugins/<name>/ next to the v1/ helpers, same rewrite as scripts/bundle.sh
-    HELPER_URL = 'https://onlyoffice.github.io/sdkjs-plugins/'
+    # plugin pages point at sdkjs-plugins/v1/ from content/<name>/, installed plugins live in
+    # sdkjs-plugins/<name>/ next to v1/, same rewrite as scripts/bundle.sh
+    HELPER_REF = re.compile(r'(?:\.\./)+v1/plugins')
     # zotero is AGPL with Section 7 terms we do not accept for redistribution
     SKIP = {'zotero'}
     
@@ -46,7 +48,7 @@ class PluginPacker:
                 content = f.read()
             
             depth = os.path.relpath(file_path, plugin_dir).replace('\\', '/').count('/')
-            new_content = content.replace(self.HELPER_URL, '../' * (depth + 1))
+            new_content = self.HELPER_REF.sub('../' * (depth + 1) + 'v1/plugins', content)
             
             # If changes were made, write back to file
             if new_content != content:
