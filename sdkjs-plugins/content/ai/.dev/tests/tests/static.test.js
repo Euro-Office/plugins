@@ -80,11 +80,6 @@ describe("JSON", () => {
 });
 
 describe("external proxy", () => {
-	// A committed .plugin archive keeps an old engine that the text check below can't see.
-	test("no packed .plugin copy of the plugin is committed", () => {
-		expect(walk(PLUGIN_DIR, ".plugin").map(rel)).toEqual([]);
-	});
-
 	test("no file refers to the public ONLYOFFICE proxy", () => {
 		const hits = walk(PLUGIN_DIR, "").filter((f) => fs.readFileSync(f, "latin1").includes("plugins-services.onlyoffice.com"));
 		expect(hits.map(rel)).toEqual([]);

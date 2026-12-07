@@ -18,3 +18,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: sh scripts/check-store-urls.sh
+      # packed archives go stale; release packs are built by packer/pack.py
+      - name: No committed plugin archives
+        run: "! git ls-files 'sdkjs-plugins/content/*/deploy/*.plugin' | grep ."
