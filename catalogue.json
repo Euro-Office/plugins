@@ -4,7 +4,6 @@
 	"rainbow": { "services": ["Rainbow web app (web.openrainbow.com)"], "license": "Apache-2.0" },
 	"photoeditor": { "services": [], "license": "Apache-2.0" },
 	"speech": { "services": ["Browser text-to-speech; online voices may send the text to the browser vendor"], "license": "Apache-2.0" },
-	"wordpress": { "services": ["WordPress.com API (public-api.wordpress.com)", "ONLYOFFICE proxy (plugins-services.onlyoffice.com)"], "license": "Apache-2.0" },
 	"autocomplete": { "services": [], "license": "Apache-2.0" },
 	"drawio": { "services": null, "license": "Apache-2.0" },
 	"highlightcode": { "services": [], "license": "Apache-2.0" },

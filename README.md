@@ -38,3 +38,14 @@ We would like to thank all the contributors and developers who have worked on th
 `scripts/check-bundle.sh <dest>` fails if a bundled plugin loads external scripts, stylesheets or fonts on open, or declares a system or background variation, or if `plugin-list-default.json` does not match `bundle.txt`. CI runs both on every push and pull request.
 
 `packer/pack.py` writes one `<name>.plugin` per plugin to `artifacts/` with the same rewrite, for installs into `sdkjs-plugins/<name>`. `scripts/check-packs.py artifacts` fails if a pack has no root `config.json` or its helpers do not resolve to `sdkjs-plugins/v1/`.
+
+## Plugins not in the store
+
+Plugin pages load `plugins.js`, `plugins-ui.js` and `plugins.css` from `sdkjs-plugins/v1/` in this repository through relative paths. `scripts/check-store-urls.sh` fails if a page loads them from onlyoffice.github.io again, or if a plugin listed in `store/config.json` uses `plugins-services.onlyoffice.com`.
+
+These plugins stay in `sdkjs-plugins/content/` but are not listed in the store, because they send their traffic (API keys, document text, OAuth tokens) through a proxy hosted by ONLYOFFICE. They can come back once a Euro-Office hosted proxy or direct calls to the service exist:
+
+- DeepL
+- EasyBib
+- WordPress
+- Zoom
