@@ -7,7 +7,6 @@ set -euo pipefail
 dest=${1:?usage: bundle.sh <dest>}
 root=$(cd "$(dirname "$0")/.." && pwd)
 content=$root/sdkjs-plugins/content
-helper_url='https://onlyoffice.github.io/sdkjs-plugins/'
 names=()
 
 mkdir -p "$dest/v1"
@@ -43,7 +42,8 @@ while read -r name || [ -n "$name" ]; do
 		depth=$(printf '%s' "${html#./}" | tr -cd / | wc -c)
 		up=../
 		for ((i = 0; i < depth; i++)); do up=../$up; done
-		sed "s#$helper_url#$up#g" "$out/$html" >"$out/$html.tmp"
+		# plugin pages point at sdkjs-plugins/v1/ from content/<name>/, the bundle drops the content/ level
+		sed -E "s#(\.\./)+v1/plugins#${up}v1/plugins#g" "$out/$html" >"$out/$html.tmp"
 		mv "$out/$html.tmp" "$out/$html"
 	done
 done <"$root/bundle.txt"

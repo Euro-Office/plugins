@@ -21,7 +21,7 @@ The build is deterministic: library mode, one classic IIFE script (`sidebar.js`)
 
 | File | What |
 |---|---|
-| `public/index.html` | The page, copied to `sidebar/index.html`. Loads the plugin SDK from `onlyoffice.github.io` like the other plugin pages, then the plain scripts shared with the background plugin, then the bundle. |
+| `public/index.html` | The page, copied to `sidebar/index.html`. Loads the plugin SDK from `sdkjs-plugins/v1/` like the other plugin pages, then the plain scripts shared with the background plugin, then the bundle. |
 | `src/main.tsx` | Entry: `start(plugin, root)` registers the plugin events, `init` restores the chat and renders. Loads translations from `../translations/` (the SDK looks next to the page, which is `sidebar/translations/` here). |
 | `src/chat.ts` | State and the whole message protocol with the background plugin. No DOM. |
 | `src/App.tsx` | Components: message list, answers with actions, tool call cards, approval cards with previews, the AI edits bar, suggestion chips, attached text, input with voice and stop. |
