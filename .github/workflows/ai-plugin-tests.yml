@@ -103,7 +103,8 @@ jobs:
   # with a scripted OpenAI-compatible stub. See .dev/tests/README.md.
   e2e:
     if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.e2e)
-    runs-on: ubuntu-latest
+    # Playwright 1.57 has no Chromium build for ubuntu-latest (26.04)
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
       run:
