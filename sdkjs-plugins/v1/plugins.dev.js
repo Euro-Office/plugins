@@ -1,6 +1,7 @@
 /**
  *
  * (c) Copyright Ascensio System SIA 2021
+ * Modified by Euro-Office contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -287,13 +288,6 @@
 			"type" : "detachEvent",
 			"name" : id
 		}));
-	};
-
-	window.onunload = function() {
-		if (window.addEventListener)
-			window.removeEventListener("message", onMessage, false);
-		else
-			window.detachEvent("onmessage", onMessage);
 	};
 
 })(window, undefined);
