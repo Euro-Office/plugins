@@ -21,7 +21,7 @@ function setup(respond, canOpen) {
 	M.addTool(ctx, "word", { name: "writeThing" }, async (a) => { ctx.calls.push(["writeThing", a]); doc.write(1, a.text || "x"); return { ok: true }; });
 	M.addTool(ctx, "word", { name: "writeMacro" }, async (a) => { ctx.calls.push(["writeMacro", a]); return 42; });
 	M.addTool(ctx, "word", { name: "boom" }, async () => { throw new ctx.AgentState.ToolError("kaputt"); });
-	M.installChatWindowShow(ctx, respond, canOpen);
+	M.installShowForApproval(ctx, respond, canOpen);
 	return { ctx, doc, stack };
 }
 
@@ -32,7 +32,7 @@ function setup(respond, canOpen) {
 		assert.deepStrictEqual(ctx.calls, [["readThing", { q: 1 }]]);
 		assert.strictEqual(res.text, "hi");
 		assert.match(res.message, /executed successfully/);
-		assert.strictEqual(ctx.chatWindowShowCalls, 0);
+		assert.strictEqual(ctx.showForApprovalCalls, 0);
 		assert.strictEqual(stack.groups, 0, "read-only tools are not grouped");
 	});
 
@@ -40,7 +40,7 @@ function setup(respond, canOpen) {
 		let asked = null;
 		const { ctx, doc, stack } = setup((data) => { asked = data; return "allow"; });
 		const res = await ctx.ToolApproval.handleEditorToolCall({ name: "writeThing", arguments: { text: "neu" } });
-		assert.strictEqual(ctx.chatWindowShowCalls, 1);
+		assert.strictEqual(ctx.showForApprovalCalls, 1);
 		assert.ok(asked, "approval requested");
 		assert.strictEqual(asked.functionName, "writeThing");
 		assert.strictEqual(asked.source, "editor");
@@ -69,7 +69,7 @@ function setup(respond, canOpen) {
 		const { ctx } = setup(() => "allow");
 		const res = await ctx.ToolApproval.handleEditorToolCall({ name: "nope", arguments: "{}" });
 		assert.match(res.error, /Unknown tool "nope"/);
-		assert.strictEqual(ctx.chatWindowShowCalls, 0);
+		assert.strictEqual(ctx.showForApprovalCalls, 0);
 		const res2 = await ctx.ToolApproval.handleEditorToolCall(null);
 		assert.match(res2.error, /Unknown tool/);
 		const res3 = await ctx.ToolApproval.handleEditorToolCall({ name: "constructor" });
@@ -155,7 +155,7 @@ function setup(respond, canOpen) {
 
 	test("chat agent approvals: stopped agent denies, editor requests are unaffected", async () => {
 		const { ctx } = setup(null);
-		ctx.chatWindowShow();
+		ctx.AIChatWindow.showForApproval();
 		await new Promise((r) => setTimeout(r, 10));
 		const chatReq = ctx.ToolApproval.request({ toolCallId: "c1", functionName: "writeThing", args: {}, source: "chat" });
 		const edReq = ctx.ToolApproval.request({ toolCallId: "e1", functionName: "writeThing", args: {}, source: "editor" });

@@ -188,7 +188,7 @@ describe("approvals for tool calls from outside the plugin", () => {
 		expect(win.activations || 0).toBe(0);
 		// Selection chips rely on this to not stay paused (selectionSuggestions.js).
 		expect(agent.ctx.AIChatWindow.show("Improve", true)).toBe(false);
-		expect(agent.ctx.AIChatWindow.show(undefined, false, true)).toBe(true);
+		expect(agent.ctx.AIChatWindow.showForApproval()).toBe(true);
 		agent.ctx.ToolApproval.denyAll();
 	});
 

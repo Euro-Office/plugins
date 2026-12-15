@@ -104,10 +104,10 @@ function chatWindow(ctx, respond) {
 	return win;
 }
 
-function installChatWindowShow(ctx, respond, canOpen) {
-	ctx.chatWindowShowCalls = 0;
-	ctx.chatWindowShow = function() {
-		ctx.chatWindowShowCalls++;
+function installShowForApproval(ctx, respond, canOpen) {
+	ctx.showForApprovalCalls = 0;
+	ctx.AIChatWindow = Object.assign(ctx.AIChatWindow || {}, { showForApproval: function() {
+		ctx.showForApprovalCalls++;
 		if (ctx.chatWindow)
 			return;
 		if (canOpen === false)
@@ -116,7 +116,7 @@ function installChatWindowShow(ctx, respond, canOpen) {
 		ctx.ToolApproval.bindWindow(win);
 		ctx.chatWindow = win;
 		setTimeout(() => ctx.ToolApproval.setWindowReady(win), 5);
-	};
+	} });
 }
 
-module.exports = { wordApi, undoStack, baseContext, addTool, chatWindow, installChatWindowShow, run };
+module.exports = { wordApi, undoStack, baseContext, addTool, chatWindow, installShowForApproval, run };
