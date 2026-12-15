@@ -45,13 +45,23 @@
 	let pendingText = null;
 	let pageReady = false;
 
-	// forApproval: opened by ToolApproval for a tool call from outside the
-	// plugin (ai_onCallTool). That caller brings its own model, and the
-	// approval card needs none, so the chat model check (which opens the AI
-	// settings when it fails) is skipped. A chat message typed without a
-	// model still fails with an error in the agent loop.
 	// Returns false when nothing was opened (no chat model).
-	function chatWindowShow(attachedText, isForceSend, forApproval)
+	function chatWindowShow(attachedText, isForceSend)
+	{
+		return openChatWindow(attachedText, isForceSend, false);
+	}
+
+	// For ToolApproval, for a tool call from outside the plugin
+	// (ai_onCallTool). That caller brings its own model, and the approval
+	// card needs none, so the chat model check (which opens the AI settings
+	// when it fails) is skipped. A chat message typed without a model still
+	// fails with an error in the agent loop.
+	function chatWindowShowForApproval()
+	{
+		return openChatWindow(undefined, false, true);
+	}
+
+	function openChatWindow(attachedText, isForceSend, forApproval)
 	{
 		// No chat model (e.g. removed after the panel was created): open the
 		// AI settings instead, like before the panel existed.
@@ -310,6 +320,7 @@
 
 	window.AIChatWindow = {
 		show : chatWindowShow,
+		showForApproval : chatWindowShowForApproval,
 		addButton : addChatButton
 	};
 

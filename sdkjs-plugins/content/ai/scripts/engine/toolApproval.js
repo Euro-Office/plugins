@@ -18,8 +18,9 @@
 //  - unknown tools and bad arguments become error results, never throws.
 //
 // The approval card is shown in the chat window. For editor-initiated calls
-// the chat window is opened/activated if needed (window.chatWindowShow), also
-// when no chat model is configured; if that is impossible the call is denied
+// the chat window is opened/activated if needed
+// (window.AIChatWindow.showForApproval), also when no chat model is
+// configured; if that is impossible the call is denied
 // with an error result.
 (function(root) {
 
@@ -197,8 +198,8 @@
 	// Opens or activates the chat window so an approval card can be shown.
 	async function ensureWindow() {
 		try {
-			if (typeof root.chatWindowShow === "function")
-				root.chatWindowShow(undefined, false, true);
+			if (root.AIChatWindow && typeof root.AIChatWindow.showForApproval === "function")
+				root.AIChatWindow.showForApproval();
 		} catch (e) {
 			console.error("Could not open the chat window for a tool approval:", e);
 		}
