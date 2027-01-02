@@ -37,6 +37,7 @@
 //   chatWindow.js   the chat window and its events
 //   agentLoop.js    the chat agent loop (tool calls, approval, transcripts)
 //   promptTools.js  tool calling for models without native tool support
+//   languages.js    the user's own languages (document and interface)
 //   contextMenu.js  the "AI" context menu and its one-shot actions
 //   toolbar.js      the "AI" toolbar tab
 // The helpers below are globals shared by these files.
@@ -65,6 +66,6 @@ async function registerButtons(window, undefined)
 	window.getToolBarButtonIcons = getToolBarButtonIcons;
 
 	let editorVersion = await Asc.Library.GetEditorVersion();
-	window.AIContextMenu.register(editorVersion);
+	await window.AIContextMenu.register(editorVersion);
 	await window.AIToolbar.register(editorVersion);
 }

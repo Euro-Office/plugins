@@ -199,16 +199,25 @@ function onResize () {
 	});
 }
 
+// Adds the user's own languages to the list and selects the document's one.
 function setDefaultLang(documentLang) {
-	var findedLang = langList.filter(function(lang) { return lang.value == documentLang})[0];
-	if(findedLang) {
-		$(langCmbEl).val(findedLang.value);
+	function find(code) {
+		return langList.filter(function(lang) { return window.AILanguages.baseCode(lang.value) === code; })[0];
+	}
+
+	var ownLangs = window.AILanguages.getOwn(documentLang);
+	langList = ownLangs.filter(function(lang) { return !find(lang.value); }).concat(langList);
+	updateLangList();
+
+	if (ownLangs.length) {
+		$(langCmbEl).val(find(ownLangs[0].value).value);
 		$(langCmbEl).trigger('change');
 	}
 }
 
 function updateLangList() {
 	var cmbEl = $(langCmbEl);
+	cmbEl.empty();
 	cmbEl.select2({
 		data : langList.map(function(item) {
 			return {

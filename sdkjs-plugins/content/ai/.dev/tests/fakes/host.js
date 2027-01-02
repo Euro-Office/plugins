@@ -33,6 +33,7 @@ export function createHost({ editorType, api = {}, methods = {}, scope } = {}) {
 		globals: {},          // extra editor-side globals for commands (e.g. AscCommon)
 		methods: {
 			GetVersion: () => "9.0.0",
+			GetDocumentLang: () => "en-US",
 			StartAction: () => undefined,
 			EndAction: () => undefined,
 			ResizeWindow: () => undefined,

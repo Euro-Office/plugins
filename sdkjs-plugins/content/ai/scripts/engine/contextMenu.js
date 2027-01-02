@@ -179,10 +179,29 @@
 		});
 	}
 
+	// The user's own languages that are not in the fixed list, then the list.
+	async function getTranslateLanguages(editorType) {
+		let fixed = ["English", "French", "German", "Chinese", "Japanese", "Russian", "Korean", "Spanish", "Italian"];
+		let documentLang = "";
+		if (editorType === "word" || editorType === "slide") {
+			try {
+				documentLang = await Asc.Editor.callMethod("GetDocumentLang");
+			} catch (e) {}
+		}
+		return window.AILanguages.getOwn(documentLang).filter(function(lang) {
+			return !fixed.includes(lang.nameEn);
+		}).map(function(lang) {
+			return { text: lang.nameUI, data: lang.nameEn };
+		}).concat(fixed.map(function(name) {
+			return { text: name, data: name };
+		}));
+	}
+
 	// Builds the context menu under the "AI" root button. editorVersion is
 	// Asc.Library.GetEditorVersion() (some items need a newer editor).
-	function register(editorVersion) {
+	async function register(editorVersion) {
 		let editorType = Asc.Editor.getType();
+		let languages = await getTranslateLanguages(editorType);
 
 		let root = new Asc.ButtonContextMenu();
 		root.text = "AI";
@@ -250,8 +269,8 @@
 				insert: "text" },
 
 			{ submenu: "translate", text: "Translate", icon: "translation", editors: ["word", "slide", "cell"], checkers: ["Selection"] }
-		].concat(["English", "French", "German", "Chinese", "Japanese", "Russian", "Korean", "Spanish", "Italian"].map(function(lang) {
-			return Object.assign({ parent: "translate", text: lang, data: lang, editors: ["word", "slide", "cell"], checkers: ["Selection"] }, TRANSLATE_ACTION);
+		].concat(languages.map(function(lang) {
+			return Object.assign({ parent: "translate", text: lang.text, data: lang.data, editors: ["word", "slide", "cell"], checkers: ["Selection"] }, TRANSLATE_ACTION);
 		}), [
 			{ text: "Show hyperlink content", checkers: ["Hyperlink"],
 				onShowExtend: function(options, item) { item.data = options.value; },

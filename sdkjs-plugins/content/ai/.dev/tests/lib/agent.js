@@ -20,6 +20,7 @@ const SCRIPTS = [
 	"scripts/engine/chatWindow.js",
 	"scripts/engine/promptTools.js",
 	"scripts/engine/agentLoop.js",
+	"scripts/engine/languages.js",
 	"scripts/engine/contextMenu.js",
 	"scripts/engine/toolbar.js",
 	"scripts/engine/register.js",
@@ -141,9 +142,11 @@ export function toolCall(id, name, args) {
  * @param {object} opts.fake        fake document from fakes/*.js
  * @param {boolean} [opts.supportsTools]
  * @param {object} [opts.localStorage] initial localStorage entries
+ * @param {string} [opts.lang]      interface language (default: en-US)
  */
-export async function createAgent({ editorType = "word", fake = {}, supportsTools = true, localStorage, open = true } = {}) {
+export async function createAgent({ editorType = "word", fake = {}, supportsTools = true, localStorage, lang, open = true } = {}) {
 	const host = createHost({ editorType, api: fake.Api, methods: fake.methods });
+	if (lang) host.plugin.info.lang = lang;
 	const { engine, provider } = createFakeEngine({ supportsTools });
 	const sandbox = createSandbox({
 		Asc: {
