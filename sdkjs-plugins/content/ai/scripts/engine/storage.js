@@ -117,8 +117,16 @@
 		if (lang.startsWith("en"))
 			return;
 
-		if (lang.length === 2)
-			lang = lang.toLowerCase() + "-" + lang.toUpperCase();
+		// Same choice as for the interface texts: the exact language, else
+		// another region of it (the web editor sends "da-DA" for Danish).
+		try {
+			let langs = JSON.parse(await AI.loadResourceAsText("./translations/langs.json"));
+			let base = lang.split("-")[0].toLowerCase();
+			lang = langs.find(function(item) { return item === lang; }) ||
+				langs.find(function(item) { return item.split("-")[0] === base; }) || "";
+		} catch (e) {}
+		if (!lang)
+			return;
 
 		let text = await AI.loadResourceAsText("./translations/helpers/" + lang + ".json");
 		if (text) {
