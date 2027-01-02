@@ -64,7 +64,7 @@
 
 	// Asc.Library methods that write AI text into the document. Wrapped so
 	// that each call is one undo step and recorded as tracked changes.
-	const LIBRARY_TRACKED = ["ReplaceTextSmart", "InsertAsText", "InsertAsHTML", "InsertAsMD", "PasteText", "InsertAsHyperlink"];
+	const LIBRARY_TRACKED = ["ReplaceTextSmart", "InsertAsText", "InsertAsHTML", "InsertAsMD", "PasteText", "InsertAsHyperlink", "SetCellTexts"];
 	// Already inserts as a tracked change itself: grouped only.
 	const LIBRARY_GROUP_ONLY = ["InsertAsReview"];
 

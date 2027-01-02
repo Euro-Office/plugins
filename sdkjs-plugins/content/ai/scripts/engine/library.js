@@ -657,6 +657,83 @@
 		return result;
 	};
 
+	// The selected cells that hold text, as { sheet, cells: [{ row, col, text }] }
+	// (0-based). Numbers, formulas and hidden cells are left out. Returns null
+	// when the selection is not cells: text in a shape or in the cell editor,
+	// or a drawing.
+	Library.prototype.GetSelectedTextCells = async function()
+	{
+		if (await Editor.callMethod("GetSelectedText"))
+			return null;
+
+		let result = await Editor.callCommand(function() {
+			let ws = Api.GetActiveSheet();
+			if (ws.GetSelectedDrawings().length)
+				return null;
+
+			let used = ws.GetUsedRange();
+			let lastRow = used.GetRow() + used.GetRowsCount() - 2;
+			let lastCol = used.GetCol() + used.GetColumnsCount() - 2;
+			let areas = Api.GetSelection().GetAreas();
+			let seen = {};
+			let cells = [];
+			for (let i = 1; i <= areas.GetCount(); i++) {
+				let area = areas.GetItem(i);
+				let row0 = area.GetRow() - 1;
+				let col0 = area.GetCol() - 1;
+				let row1 = Math.min(lastRow, row0 + area.GetRowsCount() - 1);
+				let col1 = Math.min(lastCol, col0 + area.GetColumnsCount() - 1);
+				for (let row = row0; row <= row1; row++) {
+					for (let col = col0; col <= col1; col++) {
+						let cell = ws.GetRangeByNumber(row, col);
+						let text = cell.GetValue();
+						if (typeof text !== "string" || !text.trim() || seen[row + "," + col])
+							continue;
+						// GetFormula() returns the value of a cell without a formula
+						if (cell.GetFormula() !== text || cell.GetEntireRow().GetHidden() || cell.GetEntireColumn().GetHidden())
+							continue;
+						seen[row + "," + col] = true;
+						cells.push({ row: row, col: col, text: text });
+					}
+				}
+			}
+			return { sheet: ws.GetName(), cells: cells };
+		});
+		return result || null;
+	};
+
+	// Writes texts[i] to data.cells[i] (see GetSelectedTextCells). Only the
+	// text changes: the cells keep their format and hyperlinks. Cells that were
+	// edited in the meantime are left alone.
+	Library.prototype.SetCellTexts = async function(data, texts, meta)
+	{
+		Asc.scope.cellTexts = { sheet: data.sheet, cells: data.cells, texts: texts };
+		let result = await Editor.callCommand(function() {
+			let p = Asc.scope.cellTexts;
+			let ws = Api.GetSheet(p.sheet);
+			if (!ws)
+				return 0;
+			let written = 0;
+			p.cells.forEach(function(item, i) {
+				let text = p.texts[i];
+				let cell = ws.GetRangeByNumber(item.row, item.col);
+				if (text === item.text || cell.GetFormula() !== item.text)
+					return;
+				let format = cell.GetNumberFormat();
+				cell.SetValue(text);
+				if (cell.GetValue() !== text) {
+					// Entered as a date, number or formula: keep it as text
+					cell.SetNumberFormat(format);
+					cell.SetValue("'" + text);
+				}
+				written++;
+			});
+			return written;
+		});
+		await provenanceAfter(meta, null);
+		return result;
+	};
+
 	Library.prototype.SendError = async function(text, errorLevel)
 	{
 		Asc.scope.errorText = text;
@@ -807,6 +884,18 @@
 		return data;
 	};
 
+	// The model's JSON array of texts, or null unless it has exactly one
+	// non-empty text for each source text.
+	Library.prototype.getTranslateCellsResult = function(data, count) {
+		let texts = null;
+		try {
+			texts = JSON.parse(data.substring(data.indexOf("["), data.lastIndexOf("]") + 1));
+		} catch (e) {}
+		let isValid = Array.isArray(texts) && texts.length === count &&
+			texts.every(function(text) { return typeof text === "string" && text.trim() !== ""; });
+		return isValid ? texts : null;
+	};
+
 	Library.prototype.getMarkdownResult = function(data, isStreaming) {
 		let markdownEscape = data.indexOf("```md");
 		if (-1 !== markdownEscape && markdownEscape < 5)
@@ -857,6 +946,12 @@ Here is the text that needs revision: \"${content}\"`;
 			prompt += "Text: \"\"\"\n";
 			prompt += content;
 			prompt += "\n\"\"\"";
+			return prompt;
+		},
+		getTranslateCellsPrompt(texts, language) {
+			let prompt = "Translate each text in the following JSON array to " + language;
+			prompt += ". Return only a JSON array with the " + texts.length + " resulting texts in the same order, without merging, splitting or leaving out any.";
+			prompt += " Texts:\n" + JSON.stringify(texts);
 			return prompt;
 		},
 		getExplainPrompt(content) {
