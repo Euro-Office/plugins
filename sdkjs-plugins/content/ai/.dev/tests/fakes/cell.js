@@ -12,6 +12,9 @@
 //  - ApiWorksheet.GetRange("bad") THROWS ('Incorrect "Range1" or it is empty.')
 //  - ApiWorksheet.GetRangeByNumber(row, col) is 0-based
 //  - Api.GetSheet(name) returns null when missing
+//  - ApiRange.SetValue("'text") enters text, without the quote
+//  - ApiRange.GetAreas() holds every selected range, ApiAreas.GetItem() is 1-based
+//  - ApiRange.GetHidden() only works on entire rows and columns
 //  - GetAddress(false, false) of a whole column is "A:A", of a whole row "1:1"
 
 import { createCustomProperties } from "./props.js";
@@ -102,8 +105,21 @@ function overlaps(a, b) {
 }
 
 class Range {
-	constructor(sheet, bbox) { this.sheet = sheet; this.bbox = bbox; }
+	constructor(sheet, bbox, areas) { this.sheet = sheet; this.bbox = bbox; this.areas = areas || null; }
 	GetClassType() { return "range"; }
+	GetAreas() {
+		const items = this.areas || [this];
+		return { GetCount: () => items.length, GetItem: (i) => items[i - 1] || null };
+	}
+	GetEntireRow() { return new Range(this.sheet, { r1: this.bbox.r1, c1: 0, r2: this.bbox.r2, c2: MAX_COL - 1 }); }
+	GetEntireColumn() { return new Range(this.sheet, { r1: 0, c1: this.bbox.c1, r2: MAX_ROW - 1, c2: this.bbox.c2 }); }
+	GetHidden() {
+		const b = this.bbox;
+		if (b.c1 === 0 && b.c2 === MAX_COL - 1) return this.sheet.hiddenRows.has(b.r1);
+		if (b.r1 === 0 && b.r2 === MAX_ROW - 1) return this.sheet.hiddenCols.has(b.c1);
+		return false;
+	}
+	GetNumberFormat() { const cell = this._cell(this.bbox.r1, this.bbox.c1); return (cell && cell.numFmt) || "General"; }
 	GetWorksheet() { return this.sheet; }
 	GetRow() { return this.bbox.r1 + 1; }
 	GetCol() { return this.bbox.c1 + 1; }
@@ -189,10 +205,14 @@ class Sheet {
 		this.comments = [];
 		this.validations = [];
 		this.formats = [];
+		this.hiddenRows = new Set(); // 0-based
+		this.hiddenCols = new Set();
+		this.selectedDrawings = [];
 		this.frozen = null;
 	}
 	GetClassType() { return "worksheet"; }
 	GetName() { return this.name; }
+	GetSelectedDrawings() { return this.selectedDrawings.slice(); }
 	SetName(n) { this.name = n; }
 	SetActive() { this.wb.active = this; }
 	Delete() {
@@ -229,7 +249,7 @@ class Sheet {
 		else if (v === "" || v === null || v === undefined)
 			this.cells.delete(k);
 		else
-			this.cells.set(k, { ...prev, value: String(v), formula: null });
+			this.cells.set(k, { ...prev, value: String(v).replace(/^'/, ""), formula: null });
 	}
 	_shift(bbox, shift, dir) {
 		const byRows = shift === "up" || shift === "down";
@@ -265,7 +285,7 @@ class Workbook {
  * @param {Object<string, Array<Array<any>>|Object<string, any>>} spec.sheets  sheet name -> rows (from A1)
  *        or { "A1": value | { v, f } } map. Formula cells: { v: "3", f: "=SUM(A1:A2)" }.
  * @param {string} [spec.active]     active sheet (default: first)
- * @param {string} [spec.selection]  selected range on the active sheet (default: A1)
+ * @param {string} [spec.selection]  selected range on the active sheet (default: A1), several separated by ","
  * @param {Array<object>} [spec.comments]  [{ sheet, id, cell, author, text, solved, replies }]
  */
 export function createWorkbook(spec = {}) {
@@ -282,7 +302,8 @@ export function createWorkbook(spec = {}) {
 		wb.sheets.push(ws);
 	}
 	wb.active = wb.sheets.find((s) => s.name === spec.active) || wb.sheets[0];
-	wb.selection = wb.active.GetRange(spec.selection || "A1");
+	const areas = (spec.selection || "A1").split(",").map((a) => wb.active.GetRange(a));
+	wb.selection = new Range(wb.active, areas[areas.length - 1].bbox, areas);
 	for (const c of spec.comments || []) {
 		const ws = wb.sheets.find((s) => s.name === (c.sheet || wb.sheets[0].name));
 		ws.comments.push(new Comment(ws, c));

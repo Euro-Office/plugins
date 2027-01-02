@@ -204,7 +204,7 @@ describe("one-shot actions", () => {
 	});
 
 	test.each(["English", "French", "German", "Chinese", "Japanese", "Russian", "Korean", "Spanish", "Italian"])("translate to %s", async (lang) => {
-		const agent = await agentFor("cell");
+		const agent = await agentFor("slide");
 		const log = instrument(agent, { reply: "Übersetzt" });
 		await click(find(agent.contextMenu, "AI", "Translate", lang));
 		expect(log).toEqual([

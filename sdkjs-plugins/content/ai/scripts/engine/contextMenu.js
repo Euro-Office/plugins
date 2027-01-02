@@ -49,6 +49,8 @@
 	//   transform   (answer, input) => text to insert
 	//   accept      (answer) => false to insert nothing
 	//   insert      ONE_SHOT_INSERTS key: how the answer goes into the file
+	//   cells       spreadsheets: { prompt, transform } to handle each selected
+	//               cell on its own (see runOnCells)
 	// The Asc.Library insert methods are looked up on every call: aiEdits.js
 	// wraps them to group and track the change, and the provenance meta
 	// argument marks the inserted content.
@@ -92,10 +94,35 @@
 		}
 	}
 
+	// Pasting one text over selected cells would reset their format and replace
+	// formulas with values, so each cell is sent and written on its own.
+	async function runOnCells(action, requestEngine, selected, data) {
+		if (!selected.cells.length)
+			return;
+
+		let sources = selected.cells.map(function(cell) { return cell.text; });
+		let result = await requestEngine.chatRequest(action.cells.prompt(sources, data));
+		if (!result)
+			return;
+
+		let texts = action.cells.transform(result, sources.length);
+		if (!texts) {
+			await Asc.Library.SendError(window.Asc.plugin.tr("Something went wrong"), 0);
+			return;
+		}
+		await Asc.Library.SetCellTexts(selected, texts, aiProvenanceMeta(action.id, requestEngine));
+	}
+
 	async function runOneShotAction(action, data) {
 		let requestEngine = AI.Request.create(action.actionType);
 		if (!requestEngine)
 			return;
+
+		if (action.cells && Asc.Editor.getType() === "cell") {
+			let selected = await Asc.Library.GetSelectedTextCells();
+			if (selected)
+				return await runOnCells(action, requestEngine, selected, data);
+		}
 
 		let input = await readOneShotInput(action.input);
 		if (action.required && !input) {
@@ -123,7 +150,11 @@
 		required   : true,
 		prompt     : function(text, lang) { return Asc.Prompts.getTranslatePrompt(text, lang); },
 		transform  : function(result, text) { return Asc.Library.getTranslateResult(result, text); },
-		insert     : "paste"
+		insert     : "paste",
+		cells      : {
+			prompt    : function(texts, lang) { return Asc.Prompts.getTranslateCellsPrompt(texts, lang); },
+			transform : function(result, count) { return Asc.Library.getTranslateCellsResult(result, count); }
+		}
 	};
 
 	const TEXT_IS_CORRECT = 'The text is correct, there are no errors in it.';
